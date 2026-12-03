@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Gowun+Batang:wght@400;700&family=Nanum+Brush+Script&family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@500;700;900&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Gaegu:wght@400;700&family=Gowun+Batang:wght@400;700&family=Hi+Melody&family=Nanum+Brush+Script&family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@500;700;900&display=swap"
     rel="stylesheet"
   />
   <style>
@@ -228,7 +228,7 @@
       overflow-x: auto;
       padding-bottom: 12px;
     }
-    /* 210mm 기준: 좌우 패딩 15mm*2 = 30mm, 남은 폭 180mm -> 4열(28mm*4 = 112mm) + 열간격 20mm*3 = 60mm -> 172mm (여백 8mm 확보) */
+    /* 이름면 8mm + 간격 5mm + 콩도장면 5mm = 세트폭 18mm, 세트 간격 10mm(1cm) */
     .a4-sheet {
       width: 210mm;
       min-width: 210mm;
@@ -237,24 +237,24 @@
       box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
       padding: 15mm;
       display: grid;
-      grid-template-columns: repeat(4, 28mm);
-      column-gap: 20mm;
-      row-gap: 15mm;
+      grid-template-columns: repeat(6, 18mm);
+      column-gap: 10mm;
+      row-gap: 10mm;
       align-content: start;
       justify-content: start;
     }
     .stamp-set {
-      width: 28mm;
+      width: 18mm;
       display: flex;
       flex-direction: column;
       align-items: center;
     }
     .stamp-pair {
-      width: 28mm;
+      width: 18mm;
       height: 8mm;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
     }
     .name-seal {
       width: 8mm;
@@ -262,9 +262,10 @@
       border-radius: 50%;
       object-fit: contain;
       display: block;
+      flex: none;
     }
-    .gap-15mm {
-      width: 15mm;
+    .gap-5mm {
+      width: 5mm;
       height: 1mm;
       flex: none;
     }
@@ -274,15 +275,16 @@
       border-radius: 50%;
       object-fit: contain;
       display: block;
+      flex: none;
     }
     .submitter-label {
       margin-top: 2mm;
-      font-size: 8pt;
+      font-size: 7.5pt;
       color: #333;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 28mm;
+      max-width: 18mm;
     }
     .missing-seal {
       display: inline-flex;
@@ -290,7 +292,7 @@
       justify-content: center;
       border: 1px dashed #999;
       color: #666;
-      font-size: 6pt;
+      font-size: 5.5pt;
     }
 
     @media print {
@@ -492,9 +494,8 @@
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyahPolsY7NeeX2SGKOLQvDAVQcEWSCuWtk9qJUklhBRuOpijcRLWWaAQIEKGkuEMsK/exec";
-    const CACHE_KEY = "jh_stamp_submissions_v2";
+    const CACHE_KEY = "jh_stamp_submissions_v3";
 
-    // 서체 명칭과 실제 웹폰트 및 자형 특징을 맞춤
     const FONTS = [
       { label: "전서체", family: '"Gowun Batang", "Noto Serif KR", serif', scaleX: 0.86, scaleY: 1.18, skew: 0, weight: "700" },
       { label: "고인체", family: '"Noto Serif KR", "Gowun Batang", serif', scaleX: 0.92, scaleY: 1.10, skew: 0, weight: "900" },
@@ -502,6 +503,8 @@
       { label: "해서체", family: '"Noto Serif KR", serif', scaleX: 1.0, scaleY: 1.0, skew: 0, weight: "700" },
       { label: "초서체", family: '"Nanum Brush Script", cursive', scaleX: 1.12, scaleY: 0.98, skew: 0.14, weight: "400" },
       { label: "행서체", family: '"Nanum Pen Script", cursive', scaleX: 1.06, scaleY: 1.0, skew: 0.08, weight: "400" },
+      { label: "흘림체(개구)", family: '"Gaegu", cursive', scaleX: 1.05, scaleY: 1.0, skew: 0.12, weight: "700" },
+      { label: "흘림체(멜로디)", family: '"Hi Melody", cursive', scaleX: 1.06, scaleY: 1.02, skew: 0.10, weight: "400" },
       { label: "표구체", family: '"Do Hyeon", "Noto Serif KR", sans-serif', scaleX: 0.94, scaleY: 1.08, skew: 0, weight: "400" },
       { label: "여의봉체", family: '"Black Han Sans", sans-serif', scaleX: 1.04, scaleY: 1.04, skew: 0, weight: "400" },
       { label: "윈도우체", family: '"Malgun Gothic", "Apple SD Gothic Neo", sans-serif', scaleX: 1.0, scaleY: 1.0, skew: 0, weight: "700" }
@@ -706,10 +709,6 @@
       const cx = size / 2 + state.nameOffset.x;
       const cy = size / 2 + state.nameOffset.y;
 
-      ctx.fillStyle = "#000000";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-
       if (layout === "grid2x2" && chars.length >= 3) {
         const fontSize = Math.round(54 * sizeScale);
         const stepX = 44 * gx;
@@ -768,21 +767,32 @@
       const cx = size / 2 + state.beanOffset.x;
       const cy = size / 2 + state.beanOffset.y;
 
-      ctx.fillStyle = "#000000";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
       drawStyledChar(ctx, ch, cx, cy, fontSize, fontObj);
       ctx.restore();
     }
 
+    // 임시 캔버스에 한 글자 전체를 먼저 그린 뒤 메인 캔버스에 복사해 겹침 반전 방지
     function drawStyledChar(ctx, ch, x, y, fontSize, fontObj) {
+      const boxSize = Math.max(120, Math.ceil(fontSize * 2.4));
+      const off = document.createElement("canvas");
+      off.width = boxSize;
+      off.height = boxSize;
+      const octx = off.getContext("2d");
+
+      octx.save();
+      octx.globalCompositeOperation = "source-over";
+      octx.fillStyle = "#000000";
+      octx.textAlign = "center";
+      octx.textBaseline = "middle";
+      octx.translate(boxSize / 2, boxSize / 2);
+      octx.transform(fontObj.scaleX, 0, fontObj.skew, fontObj.scaleY, 0, 0);
+      octx.font = `${fontObj.weight || "700"} ${fontSize}px ${fontObj.family}`;
+      octx.fillText(ch, 0, 0);
+      octx.restore();
+
       ctx.save();
       ctx.globalCompositeOperation = "source-over";
-      ctx.fillStyle = "#000000";
-      ctx.translate(x, y);
-      ctx.transform(fontObj.scaleX, 0, fontObj.skew, fontObj.scaleY, 0, 0);
-      ctx.font = `${fontObj.weight || "700"} ${fontSize}px ${fontObj.family}`;
-      ctx.fillText(ch, 0, 0);
+      ctx.drawImage(off, x - boxSize / 2, y - boxSize / 2);
       ctx.restore();
     }
 
@@ -1021,7 +1031,7 @@
       return img;
     }
 
-    // A4 세로(210mm x 297mm), 패딩 15mm, 세트폭 28mm(8mm + 15mm + 5mm), 열간격 20mm -> 4열 x 12행 = 48명
+    // 세트폭 18mm(8mm + 5mm + 5mm), 세트 간격 10mm -> 6열 x 18행 = 108명
     function renderPrintSheets() {
       const container = document.getElementById("a4Pages");
       const list = state.submissions;
@@ -1029,7 +1039,7 @@
       document.getElementById("countInfo").textContent = `저장된 도안: ${list.length}명`;
       container.innerHTML = "";
 
-      const perPage = 48;
+      const perPage = 108;
       const pageCount = Math.max(1, Math.ceil(list.length / perPage));
 
       for (let p = 0; p < pageCount; p++) {
@@ -1046,7 +1056,7 @@
 
           const nameEl = createSealElement(item.nameImg, "name-seal", `${item.name} 이름면`, "이름");
           const gapEl = document.createElement("div");
-          gapEl.className = "gap-15mm";
+          gapEl.className = "gap-5mm";
           const beanEl = createSealElement(item.beanImg, "bean-seal", `${item.name} 콩도장면`, "콩");
 
           pairEl.append(nameEl, gapEl, beanEl);
