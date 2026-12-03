@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>도장 만들기 제출 및 A4 인쇄 도구</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Gowun+Batang:wght@400;700&family=Nanum+Brush+Script&family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@500;700;900&display=swap"
+    rel="stylesheet"
+  />
   <style>
     :root {
       --bg: #f4f5f7;
@@ -18,7 +24,7 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      font-family: "Noto Serif KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
       background: var(--bg);
       color: var(--ink);
     }
@@ -108,6 +114,7 @@
       border-radius: 8px;
       font-size: 14px;
       background: #fff;
+      font-family: inherit;
     }
     input[type="range"] {
       width: 100%;
@@ -200,7 +207,7 @@
     }
     .msg { font-size: 14px; font-weight: 600; }
 
-    /* A4 세로 출력 영역: 210mm x 297mm, 모든 세트 간격 15mm */
+    /* 보관함 및 A4 출력 영역 */
     .print-toolbar {
       background: var(--card);
       border: 1px solid var(--line);
@@ -218,16 +225,20 @@
       flex-direction: column;
       align-items: center;
       gap: 24px;
+      overflow-x: auto;
+      padding-bottom: 12px;
     }
+    /* 210mm 기준: 좌우 패딩 15mm*2 = 30mm, 남은 폭 180mm -> 4열(28mm*4 = 112mm) + 열간격 20mm*3 = 60mm -> 172mm (여백 8mm 확보) */
     .a4-sheet {
       width: 210mm;
+      min-width: 210mm;
       min-height: 297mm;
       background: #fff;
       box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
       padding: 15mm;
       display: grid;
-      grid-template-columns: repeat(5, 28mm);
-      column-gap: 15mm;
+      grid-template-columns: repeat(4, 28mm);
+      column-gap: 20mm;
       row-gap: 15mm;
       align-content: start;
       justify-content: start;
@@ -250,16 +261,19 @@
       height: 8mm;
       border-radius: 50%;
       object-fit: contain;
+      display: block;
     }
     .gap-15mm {
       width: 15mm;
       height: 1mm;
+      flex: none;
     }
     .bean-seal {
       width: 5mm;
       height: 5mm;
       border-radius: 50%;
       object-fit: contain;
+      display: block;
     }
     .submitter-label {
       margin-top: 2mm;
@@ -270,13 +284,21 @@
       text-overflow: ellipsis;
       max-width: 28mm;
     }
+    .missing-seal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px dashed #999;
+      color: #666;
+      font-size: 6pt;
+    }
 
     @media print {
       @page { size: A4 portrait; margin: 0; }
       body { background: #fff; }
       header, .print-toolbar, .no-print { display: none !important; }
       .container { margin: 0; padding: 0; max-width: none; }
-      .a4-pages { gap: 0; }
+      .a4-pages { gap: 0; overflow: visible; padding-bottom: 0; }
       .a4-sheet {
         box-shadow: none;
         page-break-after: always;
@@ -470,18 +492,19 @@
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyahPolsY7NeeX2SGKOLQvDAVQcEWSCuWtk9qJUklhBRuOpijcRLWWaAQIEKGkuEMsK/exec";
-    const CACHE_KEY = "jh_stamp_submissions_v1";
+    const CACHE_KEY = "jh_stamp_submissions_v2";
 
+    // 서체 명칭과 실제 웹폰트 및 자형 특징을 맞춤
     const FONTS = [
-      { label: "전서체", family: '"Batang", "Gungsuh", serif', scaleX: 0.88, scaleY: 1.15, skew: 0 },
-      { label: "고인체", family: '"Gungsuh", "Batang", serif', scaleX: 0.94, scaleY: 1.08, skew: 0 },
-      { label: "궁서체", family: '"GungsuhChe", "Gungsuh", serif', scaleX: 1.0, scaleY: 1.05, skew: 0.04 },
-      { label: "해서체", family: '"BatangChe", "Batang", serif', scaleX: 1.0, scaleY: 1.0, skew: 0 },
-      { label: "초서체", family: '"Nanum Brush Script", "궁서체", cursive', scaleX: 1.12, scaleY: 0.96, skew: 0.14 },
-      { label: "행서체", family: '"Nanum Pen Script", "궁서체", cursive', scaleX: 1.06, scaleY: 1.0, skew: 0.09 },
-      { label: "표구체", family: '"Noto Serif KR", "Batang", serif', scaleX: 0.92, scaleY: 1.12, skew: 0 },
-      { label: "여의봉체", family: '"Black Han Sans", "Malgun Gothic", sans-serif', scaleX: 1.05, scaleY: 1.05, skew: 0 },
-      { label: "윈도우체", family: '"Malgun Gothic", sans-serif', scaleX: 1.0, scaleY: 1.0, skew: 0 }
+      { label: "전서체", family: '"Gowun Batang", "Noto Serif KR", serif', scaleX: 0.86, scaleY: 1.18, skew: 0, weight: "700" },
+      { label: "고인체", family: '"Noto Serif KR", "Gowun Batang", serif', scaleX: 0.92, scaleY: 1.10, skew: 0, weight: "900" },
+      { label: "궁서체", family: '"Gowun Batang", "Noto Serif KR", serif', scaleX: 1.02, scaleY: 1.04, skew: 0.05, weight: "700" },
+      { label: "해서체", family: '"Noto Serif KR", serif', scaleX: 1.0, scaleY: 1.0, skew: 0, weight: "700" },
+      { label: "초서체", family: '"Nanum Brush Script", cursive', scaleX: 1.12, scaleY: 0.98, skew: 0.14, weight: "400" },
+      { label: "행서체", family: '"Nanum Pen Script", cursive', scaleX: 1.06, scaleY: 1.0, skew: 0.08, weight: "400" },
+      { label: "표구체", family: '"Do Hyeon", "Noto Serif KR", sans-serif', scaleX: 0.94, scaleY: 1.08, skew: 0, weight: "400" },
+      { label: "여의봉체", family: '"Black Han Sans", sans-serif', scaleX: 1.04, scaleY: 1.04, skew: 0, weight: "400" },
+      { label: "윈도우체", family: '"Malgun Gothic", "Apple SD Gothic Neo", sans-serif', scaleX: 1.0, scaleY: 1.0, skew: 0, weight: "700" }
     ];
 
     const HANJA_MAP = {
@@ -537,6 +560,8 @@
     function initFonts() {
       const nameSel = document.getElementById("nameFont");
       const beanSel = document.getElementById("beanFont");
+      nameSel.innerHTML = "";
+      beanSel.innerHTML = "";
       FONTS.forEach((f, idx) => {
         nameSel.add(new Option(f.label, idx));
         beanSel.add(new Option(f.label, idx));
@@ -626,6 +651,7 @@
       const cy = size / 2;
       const r = size / 2 - 8;
       ctx.save();
+      ctx.globalCompositeOperation = "source-over";
       ctx.strokeStyle = "#000000";
       if (style === "single") {
         ctx.lineWidth = 5;
@@ -654,16 +680,22 @@
       const canvas = document.getElementById("nameCanvas");
       const ctx = canvas.getContext("2d");
       const size = canvas.width;
+      ctx.save();
+      ctx.globalCompositeOperation = "source-over";
       ctx.clearRect(0, 0, size, size);
       drawCircleBorder(ctx, size);
 
       if (state.uploaded.name) {
         ctx.drawImage(state.uploaded.name, 20, 20, size - 40, size - 40);
+        ctx.restore();
         return;
       }
 
       const text = document.getElementById("nameText").value.trim();
-      if (!text) return;
+      if (!text) {
+        ctx.restore();
+        return;
+      }
       const chars = [...text];
       const fontObj = FONTS[Number(document.getElementById("nameFont").value)] || FONTS[0];
       const layout = document.getElementById("nameLayout").value;
@@ -674,7 +706,6 @@
       const cx = size / 2 + state.nameOffset.x;
       const cy = size / 2 + state.nameOffset.y;
 
-      ctx.save();
       ctx.fillStyle = "#000000";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -714,16 +745,22 @@
       const canvas = document.getElementById("beanCanvas");
       const ctx = canvas.getContext("2d");
       const size = canvas.width;
+      ctx.save();
+      ctx.globalCompositeOperation = "source-over";
       ctx.clearRect(0, 0, size, size);
       drawCircleBorder(ctx, size);
 
       if (state.uploaded.bean) {
         ctx.drawImage(state.uploaded.bean, 20, 20, size - 40, size - 40);
+        ctx.restore();
         return;
       }
 
       const text = document.getElementById("beanText").value.trim();
-      if (!text) return;
+      if (!text) {
+        ctx.restore();
+        return;
+      }
       const ch = [...text][0];
       const fontObj = FONTS[Number(document.getElementById("beanFont").value)] || FONTS[0];
       const sizeScale = Number(document.getElementById("beanSize").value) / 100;
@@ -731,7 +768,6 @@
       const cx = size / 2 + state.beanOffset.x;
       const cy = size / 2 + state.beanOffset.y;
 
-      ctx.save();
       ctx.fillStyle = "#000000";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -741,9 +777,11 @@
 
     function drawStyledChar(ctx, ch, x, y, fontSize, fontObj) {
       ctx.save();
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = "#000000";
       ctx.translate(x, y);
       ctx.transform(fontObj.scaleX, 0, fontObj.skew, fontObj.scaleY, 0, 0);
-      ctx.font = `700 ${fontSize}px ${fontObj.family}`;
+      ctx.font = `${fontObj.weight || "700"} ${fontSize}px ${fontObj.family}`;
       ctx.fillText(ch, 0, 0);
       ctx.restore();
     }
@@ -753,7 +791,6 @@
       renderBean();
     }
 
-    // 손그림 펜 / 지우개
     function attachDrawingEvents(canvasId, target) {
       const canvas = document.getElementById(canvasId);
       const ctx = canvas.getContext("2d");
@@ -789,6 +826,7 @@
           ctx.globalCompositeOperation = "destination-out";
           ctx.lineWidth = 18;
         } else {
+          ctx.globalCompositeOperation = "source-over";
           ctx.strokeStyle = "#000000";
           ctx.lineWidth = 7;
           ctx.lineCap = "round";
@@ -811,7 +849,6 @@
       window.addEventListener("touchend", end);
     }
 
-    // 업로드 이미지를 순수 검정색(#000000) 실루엣으로 변환
     function handleUpload(event, target) {
       const file = event.target.files[0];
       if (!file) return;
@@ -823,6 +860,7 @@
           temp.width = 180;
           temp.height = 180;
           const tctx = temp.getContext("2d");
+          tctx.globalCompositeOperation = "source-over";
           tctx.drawImage(img, 0, 0, 180, 180);
           const imgData = tctx.getImageData(0, 0, 180, 180);
           const d = imgData.data;
@@ -867,6 +905,33 @@
       renderBoth();
     }
 
+    function normalizeImgSrc(val) {
+      if (!val || typeof val !== "string") return "";
+      const trimmed = val.trim();
+      if (trimmed.startsWith("data:image/") || trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+        return trimmed;
+      }
+      if (/^[A-Za-z0-9+/=]{100,}$/.test(trimmed)) {
+        return `data:image/png;base64,${trimmed}`;
+      }
+      return "";
+    }
+
+    function normalizeRecord(raw, idx) {
+      if (!raw || typeof raw !== "object") return null;
+      const name = String(raw.name ?? raw.teacherName ?? raw.이름 ?? "이름없음").trim() || "이름없음";
+      const nameImg = normalizeImgSrc(raw.nameImg ?? raw.name_img ?? raw.nameSeal ?? raw.이름면 ?? "");
+      const beanImg = normalizeImgSrc(raw.beanImg ?? raw.bean_img ?? raw.beanSeal ?? raw.콩도장면 ?? "");
+      if (!nameImg && !beanImg) return null;
+      return {
+        id: String(raw.id ?? raw.createdAt ?? `${idx}_${name}`),
+        name,
+        nameImg,
+        beanImg,
+        createdAt: String(raw.createdAt ?? "")
+      };
+    }
+
     async function submitDesign() {
       const name = document.getElementById("teacherName").value.trim() || "이름없음";
       const nameImg = document.getElementById("nameCanvas").toDataURL("image/png");
@@ -898,15 +963,19 @@
     }
 
     function saveCacheItem(item) {
+      const normalized = normalizeRecord(item, 0);
+      if (!normalized) return;
       const list = getCacheList();
-      list.push(item);
+      list.push(normalized);
       localStorage.setItem(CACHE_KEY, JSON.stringify(list));
       state.submissions = list;
     }
 
     function getCacheList() {
       try {
-        return JSON.parse(localStorage.getItem(CACHE_KEY) || "[]");
+        const rawList = JSON.parse(localStorage.getItem(CACHE_KEY) || "[]");
+        if (!Array.isArray(rawList)) return [];
+        return rawList.map(normalizeRecord).filter(Boolean);
       } catch {
         return [];
       }
@@ -916,21 +985,43 @@
       state.submissions = getCacheList();
       renderPrintSheets();
       try {
-        const res = await fetch(SCRIPT_URL);
+        const res = await fetch(SCRIPT_URL, { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
-          if (Array.isArray(data) && data.length > 0) {
-            state.submissions = data;
-            localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+          const rows = Array.isArray(data) ? data : Array.isArray(data?.items) ? data.items : [];
+          const cleaned = rows.map(normalizeRecord).filter(Boolean);
+          if (cleaned.length > 0) {
+            state.submissions = cleaned;
+            localStorage.setItem(CACHE_KEY, JSON.stringify(cleaned));
             renderPrintSheets();
           }
         }
       } catch (e) {
-        // Apps Script doGet 미설정 또는 CORS 환경일 경우 로컬 캐시 기준으로 표시
+        // Apps Script 응답 형식이나 네트워크 상태에 따라 로컬 목록 표시 유지
       }
     }
 
-    // A4 세로(210mm x 297mm), 패딩 15mm, 세트폭 28mm(8mm + 15mm + 5mm), 간격 15mm -> 5열 x 12행 = 60명
+    function createSealElement(src, className, altText, missingText) {
+      if (!src) {
+        const ph = document.createElement("div");
+        ph.className = `${className} missing-seal`;
+        ph.textContent = missingText;
+        return ph;
+      }
+      const img = document.createElement("img");
+      img.className = className;
+      img.src = src;
+      img.alt = altText;
+      img.onerror = () => {
+        const ph = document.createElement("div");
+        ph.className = `${className} missing-seal`;
+        ph.textContent = missingText;
+        img.replaceWith(ph);
+      };
+      return img;
+    }
+
+    // A4 세로(210mm x 297mm), 패딩 15mm, 세트폭 28mm(8mm + 15mm + 5mm), 열간격 20mm -> 4열 x 12행 = 48명
     function renderPrintSheets() {
       const container = document.getElementById("a4Pages");
       const list = state.submissions;
@@ -938,7 +1029,7 @@
       document.getElementById("countInfo").textContent = `저장된 도안: ${list.length}명`;
       container.innerHTML = "";
 
-      const perPage = 60;
+      const perPage = 48;
       const pageCount = Math.max(1, Math.ceil(list.length / perPage));
 
       for (let p = 0; p < pageCount; p++) {
@@ -953,18 +1044,10 @@
           const pairEl = document.createElement("div");
           pairEl.className = "stamp-pair";
 
-          const nameEl = document.createElement("img");
-          nameEl.className = "name-seal";
-          nameEl.src = item.nameImg;
-          nameEl.alt = `${item.name} 이름면`;
-
+          const nameEl = createSealElement(item.nameImg, "name-seal", `${item.name} 이름면`, "이름");
           const gapEl = document.createElement("div");
           gapEl.className = "gap-15mm";
-
-          const beanEl = document.createElement("img");
-          beanEl.className = "bean-seal";
-          beanEl.src = item.beanImg;
-          beanEl.alt = `${item.name} 콩도장면`;
+          const beanEl = createSealElement(item.beanImg, "bean-seal", `${item.name} 콩도장면`, "콩");
 
           pairEl.append(nameEl, gapEl, beanEl);
           setEl.appendChild(pairEl);
@@ -981,6 +1064,10 @@
 
         container.appendChild(sheet);
       }
+    }
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => renderBoth());
     }
 
     initFonts();
