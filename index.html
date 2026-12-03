@@ -109,6 +109,10 @@
       font-size: 14px;
       background: #fff;
     }
+    input[type="range"] {
+      width: 100%;
+      cursor: pointer;
+    }
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
@@ -351,6 +355,10 @@
                 <option value="col">한줄 세로쓰기</option>
               </select>
             </div>
+            <div class="full">
+              <label for="nameSize">이름면 글자 크기: <span id="nameSizeVal">100</span>%</label>
+              <input id="nameSize" type="range" min="50" max="150" value="100" oninput="updateSizeLabels('name')" />
+            </div>
             <div>
               <label for="gapX">글자 가로 간격: <span id="gapXVal">100</span>%</label>
               <input id="gapX" type="range" min="60" max="150" value="100" oninput="updateSpacingLabels()" />
@@ -402,9 +410,13 @@
               </div>
               <div id="hanjaCandidates" class="hanja-box"></div>
             </div>
-            <div class="full">
+            <div>
               <label for="beanFont">서체 선택</label>
               <select id="beanFont" onchange="renderBean()"></select>
+            </div>
+            <div>
+              <label for="beanSize">콩도장 글자 크기: <span id="beanSizeVal">100</span>%</label>
+              <input id="beanSize" type="range" min="50" max="150" value="100" oninput="updateSizeLabels('bean')" />
             </div>
             <div class="full">
               <label>위치 미세 이동 (<span id="beanPosLabel">X: 0, Y: 0</span>)</label>
@@ -499,7 +511,6 @@
       "양": ["梁", "楊"],
       "손": ["孫"],
       "배": ["裴"],
-      "조": ["趙"],
       "백": ["白"],
       "허": ["許"],
       "남": ["南"],
@@ -541,6 +552,16 @@
       document.getElementById("tabAdmin").classList.toggle("active-tab", tab === "admin");
       if (tab === "admin") {
         loadFromSheet();
+      }
+    }
+
+    function updateSizeLabels(target) {
+      if (target === "name") {
+        document.getElementById("nameSizeVal").textContent = document.getElementById("nameSize").value;
+        renderName();
+      } else {
+        document.getElementById("beanSizeVal").textContent = document.getElementById("beanSize").value;
+        renderBean();
       }
     }
 
@@ -646,6 +667,7 @@
       const chars = [...text];
       const fontObj = FONTS[Number(document.getElementById("nameFont").value)] || FONTS[0];
       const layout = document.getElementById("nameLayout").value;
+      const sizeScale = Number(document.getElementById("nameSize").value) / 100;
       const gx = Number(document.getElementById("gapX").value) / 100;
       const gy = Number(document.getElementById("gapY").value) / 100;
 
@@ -658,7 +680,7 @@
       ctx.textBaseline = "middle";
 
       if (layout === "grid2x2" && chars.length >= 3) {
-        const fontSize = 54;
+        const fontSize = Math.round(54 * sizeScale);
         const stepX = 44 * gx;
         const stepY = 44 * gy;
         const positions = [
@@ -669,15 +691,17 @@
           drawStyledChar(ctx, ch, cx + positions[i][0], cy + positions[i][1], fontSize, fontObj);
         });
       } else if (layout === "col") {
-        const fontSize = chars.length > 2 ? 40 : 54;
-        const stepY = (fontSize + 4) * gy;
+        const baseSize = chars.length > 2 ? 40 : 54;
+        const fontSize = Math.round(baseSize * sizeScale);
+        const stepY = (baseSize + 4) * gy;
         const startY = cy - ((chars.length - 1) * stepY) / 2;
         chars.forEach((ch, i) => {
           drawStyledChar(ctx, ch, cx, startY + i * stepY, fontSize, fontObj);
         });
       } else {
-        const fontSize = chars.length >= 4 ? 36 : chars.length === 3 ? 44 : 58;
-        const stepX = (fontSize + 4) * gx;
+        const baseSize = chars.length >= 4 ? 36 : chars.length === 3 ? 44 : 58;
+        const fontSize = Math.round(baseSize * sizeScale);
+        const stepX = (baseSize + 4) * gx;
         const startX = cx - ((chars.length - 1) * stepX) / 2;
         chars.forEach((ch, i) => {
           drawStyledChar(ctx, ch, startX + i * stepX, cy, fontSize, fontObj);
@@ -702,6 +726,8 @@
       if (!text) return;
       const ch = [...text][0];
       const fontObj = FONTS[Number(document.getElementById("beanFont").value)] || FONTS[0];
+      const sizeScale = Number(document.getElementById("beanSize").value) / 100;
+      const fontSize = Math.round(105 * sizeScale);
       const cx = size / 2 + state.beanOffset.x;
       const cy = size / 2 + state.beanOffset.y;
 
@@ -709,7 +735,7 @@
       ctx.fillStyle = "#000000";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      drawStyledChar(ctx, ch, cx, cy, 105, fontObj);
+      drawStyledChar(ctx, ch, cx, cy, fontSize, fontObj);
       ctx.restore();
     }
 
@@ -830,6 +856,10 @@
       document.getElementById("nameText").value = "";
       document.getElementById("beanText").value = "";
       document.getElementById("surnameInput").value = "";
+      document.getElementById("nameSize").value = "100";
+      document.getElementById("beanSize").value = "100";
+      updateSizeLabels("name");
+      updateSizeLabels("bean");
       state.uploaded.name = null;
       state.uploaded.bean = null;
       resetOffset("name");
