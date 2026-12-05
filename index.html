@@ -511,7 +511,7 @@
     ];
 
     const HANJA_MAP = {
-      "김": ["金", "金"],
+      "김": ["金", "金"],
       "이": ["李"],
       "박": ["朴"],
       "최": ["崔"],
@@ -930,8 +930,12 @@
     function normalizeRecord(raw, idx) {
       if (!raw || typeof raw !== "object") return null;
       const name = String(raw.name ?? raw.teacherName ?? raw.이름 ?? "이름없음").trim() || "이름없음";
-      const nameImg = normalizeImgSrc(raw.nameImg ?? raw.name_img ?? raw.nameSeal ?? raw.이름면 ?? "");
-      const beanImg = normalizeImgSrc(raw.beanImg ?? raw.bean_img ?? raw.beanSeal ?? raw.콩도장면 ?? "");
+      const nameImg = normalizeImgSrc(
+        raw.nameStampData ?? raw.nameImg ?? raw.name_img ?? raw.nameSeal ?? raw.이름면 ?? ""
+      );
+      const beanImg = normalizeImgSrc(
+        raw.beanStampData ?? raw.beanImg ?? raw.bean_img ?? raw.beanSeal ?? raw.콩도장면 ?? ""
+      );
       if (!nameImg && !beanImg) return null;
       return {
         id: String(raw.id ?? raw.createdAt ?? `${idx}_${name}`),
